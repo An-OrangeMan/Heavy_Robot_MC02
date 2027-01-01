@@ -42,7 +42,8 @@ bool_t robot_config_valid(void)
          GIMBAL_YAW_MIN_ANGLE <= -90 || GIMBAL_YAW_MAX_ANGLE >= 90 || GIMBAL_YAW_MIN_ANGLE >= 0 ||
          GIMBAL_YAW_MAX_ANGLE <= 0 || GIMBAL_PITCH_MIN_ANGLE >= 0 || GIMBAL_PITCH_MAX_ANGLE <= 0 ||
          GIMBAL_PITCH_MIN_ANGLE <= -180 || GIMBAL_PITCH_MAX_ANGLE >= 180 || YAW_RATE_MAX <= 0 ||
-         PITCH_RATE_MAX <= 0 || YAW_ANGLE_KP <= 0 || PITCH_ANGLE_KP <= 0 || GIMBAL_CENTER_RATE <= 0))
+         PITCH_RATE_MAX <= 0 || YAW_ANGLE_KP <= 0 || PITCH_ANGLE_KP <= 0 || GIMBAL_CENTER_RATE <= 0 ||
+         PITCH_CENTER_RATE <= 0 || GIMBAL_CENTER_MIN_TIME <= 0))
         return 0;
     if (FOLLOW_ENABLE && (!GIMBAL_ENABLE || !WHEEL_ENABLE || FOLLOW_KP <= 0))
         return 0;

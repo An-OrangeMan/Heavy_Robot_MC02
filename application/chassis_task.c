@@ -61,6 +61,7 @@ void chassis_step(chassis_move_t *c, const feedback_t *f)
     if (before != c->mode)
     {
         c->hold = 0;
+        c->follow_active = 0;
         if (c->mode != NORMAL && c->mode != CLIMB)
             c->filtered_x = c->filtered_y = 0;
         if (!c->armed || c->mode == NORMAL)
@@ -79,7 +80,23 @@ void chassis_step(chassis_move_t *c, const feedback_t *f)
         c->filtered_y = filtered_axis(f->rc.rc.ch[RC_LEFT_X], -CHASSIS_VY_RC_SEN, CHASSIS_ACCEL_Y_NUM, c->filtered_y, CHASSIS_RC_DEADLINE);
         c->vx = limit(c->filtered_x, NORMAL_MAX_CHASSIS_SPEED_X);
         c->vy = limit(c->filtered_y, NORMAL_MAX_CHASSIS_SPEED_Y);
-        c->wz = -CHASSIS_WZ_RC_SEN * f->rc.rc.ch[RC_RIGHT_X];
+        if (c->mode == CLIMB || !GIMBAL_ENABLE)
+            c->wz = -CHASSIS_WZ_RC_SEN * f->rc.rc.ch[RC_RIGHT_X];
+        else if (FOLLOW_ENABLE && !c->fault && gimbal_feedback_ready(f))
+        {
+            /* 左杆在云台坐标系中给速，旋转到底盘坐标系后再做麦轮解算。 */
+            fp32 yaw = joint_angle(f, YAW);
+            fp32 cs = cosf(yaw), sn = sinf(yaw);
+            fp32 forward = c->vx;
+            c->vx = forward * cs - c->vy * sn;
+            c->vy = forward * sn + c->vy * cs;
+            if (rc_axis(f->rc.rc.ch[RC_RIGHT_X]) != 0)
+                c->follow_active = 1;
+            if (c->follow_active && fabsf(yaw) > FOLLOW_DEADBAND)
+                c->wz = limit(FOLLOW_KP * yaw, FOLLOW_WZ_MAX);
+        }
+        else
+            c->follow_active = 0;
     }
     chassis_vector_to_mecanum_wheel_speed(c->vx, c->vy, c->wz, w);
     for (i = 0; i < 4; ++i)

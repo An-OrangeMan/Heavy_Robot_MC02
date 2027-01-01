@@ -38,7 +38,7 @@
 #define SHOOT_TRIGGER_GEAR_RATIO         (268.0f / 17.0f)
 #define SHOOT_PI                         3.14159265358979f
 #define SHOOT_MOTOR_RPM_TO_SPEED         (2.0f * SHOOT_PI / (60.0f *  SHOOT_TRIGGER_GEAR_RATIO))
-#define SHOOT_TRIGGER_DIR                -1.0f
+#define SHOOT_TRIGGER_DIR                1.0f
 
 #define SHOOT_TRIGGER_SLOTS              12.0f
 #define SHOOT_TRIGGER_FREQ_HZ            15.0f
@@ -46,10 +46,10 @@
 #define SHOOT_CONTINUE_TRIGGER_SPEED     SHOOT_TRIGGER_SPEED
 
 /* 拨弹速度环 */
-#define SHOOT_TRIGGER_SPEED_PID_KP       800.0f
-#define SHOOT_TRIGGER_SPEED_PID_KI       0.5f
+#define SHOOT_TRIGGER_SPEED_PID_KP       1300.0f
+#define SHOOT_TRIGGER_SPEED_PID_KI       1.0f
 #define SHOOT_TRIGGER_SPEED_PID_KD       0.0f
-#define SHOOT_TRIGGER_SPEED_PID_MAX_OUT  10000.0f
+#define SHOOT_TRIGGER_SPEED_PID_MAX_OUT  16000.0f
 #define SHOOT_TRIGGER_SPEED_PID_MAX_IOUT 9000.0f
 
 #define SHOOT_MOTOR_TIMEOUT_MS           100

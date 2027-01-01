@@ -67,6 +67,7 @@ typedef struct
     bool_t centering, yaw_requested;
     uint8_t shoot_running;
     fp32 angle[2], set[2];
+    fp32 center_start[2], center_duration[2], center_elapsed;
     pid_type_def pid[2];
     int16_t cmd[2];
 } gimbal_control_t;

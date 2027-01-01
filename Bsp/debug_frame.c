@@ -21,7 +21,7 @@ void debug_frame_fill(debug_frame_t *p, const feedback_t *f, const chassis_move_
                       uint32_t dropped)
 {
     unsigned i;
-    memcpy(p->magic, "RM01", 4);
+    memcpy(p->magic, DEBUG_MAGIC, 4);
     p->tick = f->now;
     p->seq = seq;
     p->online = rc_online(f) ? (1u << DBUS_TOE) : 0;
@@ -61,7 +61,11 @@ void debug_frame_fill(debug_frame_t *p, const feedback_t *f, const chassis_move_
         if (f->shoot_motor[i].seen && f->now - f->shoot_motor[i].tick <
             (i == 2 ? SHOOT_MOTOR_TIMEOUT_MS : SHOOT_FRIC_FEEDBACK_MS))
             p->online |= 1u << (11 + i);
-#if !GIMBAL_ENABLE
+#if GIMBAL_ENABLE
+    p->ch4 = f->rc.rc.ch[SHOOT_MODE_CHANNEL];
+    for (i = 0; i < 3; ++i)
+        p->shoot_rpm[i] = f->shoot_motor[i].speed_rpm;
+#else
     /* RM01 bit 6: preserve lift heights by using idle gimbal fields when bit 2 is set. */
     p->enabled |= 1u << 6;
 #if LIFT_ENABLE

@@ -2,6 +2,7 @@
 #include "lift_control.h"
 #include "detect_task.h"
 #include "calibrate_task.h"
+#include "gimbal_task.h"
 bool_t sticks_centered(const feedback_t *f)
 {
     unsigned i;
@@ -22,7 +23,7 @@ void chassis_behaviour_mode_set(chassis_move_t *c, const feedback_t *f)
         c->started = 1;
     c->send_wheels = c->started && online != 0;
     lift_feedback(c, f);
-    c->armed = remote && (c->send_wheels || (LIFT_ENABLE && c->zero_ok));
+    c->armed = remote && (c->send_wheels || (LIFT_ENABLE && c->zero_ok) || gimbal_feedback_ready(f));
     if (!c->armed)
         c->mode = STOP;
     else if (sw == RC_SW_DOWN)

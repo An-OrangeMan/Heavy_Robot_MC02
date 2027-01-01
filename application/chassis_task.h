@@ -22,6 +22,7 @@
 #define CHASSIS_ACCEL 3.0f     /* m/s² */
 #define CHASSIS_ALPHA 6.0f     /* rad/s² */
 #endif
+#define FOLLOW_WZ_MAX 3.0f /* rad/s */
 #define FOLLOW_KP 3.0f /* 1/s，待实车整定 */
 #define FOLLOW_DEADBAND (1.0f * RAD_PER_DEG)
 #define M3508_MOTOR_RPM_TO_VECTOR rpm_factor(CHASSIS_WHEEL_DIAMETER, CHASSIS_REDUCTION_RATIO)

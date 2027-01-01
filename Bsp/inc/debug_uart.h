@@ -1,7 +1,14 @@
 #pragma once
 #include "robot_io.h"
 
-/* RM01 小端定长帧，CRC 覆盖前 242 字节。不直接传输 HAL 或内部控制结构。 */
+/* RM02 在原有数据后追加拨轮与发射电机转速，CRC 仍位于帧尾。 */
+#if GIMBAL_ENABLE && SHOOT_ENABLE
+#define DEBUG_MAGIC "RM02"
+#define DEBUG_FRAME_BYTES 252u
+#else
+#define DEBUG_MAGIC "RM01"
+#define DEBUG_FRAME_BYTES 244u
+#endif
 typedef struct
 {
     uint8_t magic[4];
@@ -14,9 +21,12 @@ typedef struct
     int16_t rpm[10], current[10], cmd[10];
     uint16_t gap[10];
     uint8_t temp[10];
+#if GIMBAL_ENABLE && SHOOT_ENABLE
+    int16_t ch4, shoot_rpm[3];
+#endif
     uint16_t crc;
 } debug_frame_t;
-typedef char frame_size_check[(sizeof(debug_frame_t) == 244 && offsetof(debug_frame_t, crc) == 242) ? 1 : -1];
+typedef char frame_size_check[(sizeof(debug_frame_t) == DEBUG_FRAME_BYTES && offsetof(debug_frame_t, crc) == DEBUG_FRAME_BYTES - 2u) ? 1 : -1];
 
 void debug_frame_fill(debug_frame_t *p, const feedback_t *f, const chassis_move_t *c,
                       const gimbal_control_t *g, const volatile robot_debug_t *d, uint32_t seq,

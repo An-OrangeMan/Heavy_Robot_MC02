@@ -71,8 +71,15 @@ void gimbal_task(void const *arg)
     {
         robot_snapshot(&f);
         period(1, &last, f.now);
-        gimbal_step(&gimbal_control, &f,
-                    (!rc_online(&f) || f.rc.rc.s[0] == RC_SW_DOWN || detect_fault(&f)) ? STOP : mode);
+        /* 模式由底盘任务统一发布，避免上档的升降杆量被积分进 Pitch。 */
+        {
+            mode_t_rm selected = mode;
+            if (!rc_online(&f) || chassis_move.fault || f.rc.rc.s[0] == RC_SW_DOWN)
+                selected = STOP;
+            else if (selected == NORMAL && f.rc.rc.s[0] == RC_SW_UP)
+                selected = CLIMB;
+            gimbal_step(&gimbal_control, &f, selected);
+        }
         CAN_cmd_gimbal(gimbal_control.cmd);
 #if SHOOT_ENABLE
         if (f.now - last_shoot >= SHOOT_CONTROL_TIME)

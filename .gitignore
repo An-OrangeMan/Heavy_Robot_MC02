@@ -1,0 +1,11 @@
+MDK-ARM/Heavy_Robot_MC02/
+MDK-ARM/CtrBoard-H7_ALL/
+MDK-ARM/Wheel_Bench/
+MDK-ARM/*.hex
+MDK-ARM/*.log
+MDK-ARM/*.uvguix.*
+MDK-ARM/*.uvoptx
+MDK-ARM/DebugConfig/
+__pycache__/
+
+logs/
